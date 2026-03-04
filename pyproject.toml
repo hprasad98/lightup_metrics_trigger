@@ -1,0 +1,47 @@
+[project]
+name = "lightup-metrics-trigger"
+version = "0.1.0"
+description = "Trigger and monitor Lightup metrics programmatically"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Hari Prasad" }]
+maintainers = [{ name = "Hari Prasad" }]
+license = { text = "MIT" }
+keywords = ["lightup", "metrics", "databricks", "data-quality", "monitoring"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "requests>=2.32.0",
+    "pyyaml>=6.0.0",
+    "click>=8.0.0",
+    "pygments>=2.0.0",
+    "lightctl>=1.2.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/hariprasad/lightup_metrics_trigger"
+Repository = "https://github.com/hariprasad/lightup_metrics_trigger"
+Issues = "https://github.com/hariprasad/lightup_metrics_trigger/issues"
+
+[project.entry-points."databricks.python_wheel"]
+lightup_metrics_trigger = "lightup_metrics_trigger.__main__:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lightup_metrics_trigger"]
+
+[tool.uv]
+dev-dependencies = ["databricks-sdk>=0.91.0", "pytest>=7.0.0"]
+
+# [tool.uv.sources]
+# lightctl = { path = "../lightup_sdk_master/lightctl/dist/lightctl-1.2.0-py3-none-any.whl" }
