@@ -22,7 +22,7 @@ python -m lightup_metrics_trigger \
 
 ### In Databricks Job Task
 
-![Databricks Integration](images/databricks-setup.png)
+![Databricks Integration](images/databricks_job_task.png)
 
 1. Build the wheel files:
 ```bash
