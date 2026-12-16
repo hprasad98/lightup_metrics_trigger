@@ -26,9 +26,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/hariprasad/lightup_metrics_trigger"
-Repository = "https://github.com/hariprasad/lightup_metrics_trigger"
-Issues = "https://github.com/hariprasad/lightup_metrics_trigger/issues"
+Homepage = "https://github.com/hprasad98/lightup_metrics_trigger"
+Repository = "https://github.com/hprasad98/lightup_metrics_trigger"
+Issues = "https://github.com/hprasad98/lightup_metrics_trigger/issues"
 
 [project.entry-points."databricks.python_wheel"]
 lightup_metrics_trigger = "lightup_metrics_trigger.__main__:main"
@@ -40,8 +40,8 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/lightup_metrics_trigger"]
 
-[tool.uv]
-dev-dependencies = ["databricks-sdk>=0.91.0", "pytest>=7.0.0"]
+[dependency-groups]
+dev = ["pytest>=7.0.0"]
 
-# [tool.uv.sources]
-# lightctl = { path = "../lightup_sdk_master/lightctl/dist/lightctl-1.2.0-py3-none-any.whl" }
+[tool.pytest.ini_options]
+pythonpath = ["src"]

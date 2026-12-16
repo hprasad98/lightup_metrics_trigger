@@ -30,3 +30,15 @@ Thumbs.db
 # uv
 uv.lock
 .python-version
+
+# Secrets and local env
+.env
+.env.*
+
+# Tool caches and build artifacts
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.whl

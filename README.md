@@ -2,10 +2,15 @@
 
 Trigger and monitor Lightup metrics programmatically.
 
+> **Unofficial project.** Not affiliated with or endorsed by Lightup or Databricks. It uses the Lightup API through the `lightctl` client.
+
 ## Installation
 
+Requires Python 3.10+ and `lightctl` 1.2.1 or later.
+
 ```bash
-pip install -e .
+pip install .          # regular install
+pip install -e .       # editable install for development
 ```
 
 ## Usage
@@ -14,11 +19,12 @@ pip install -e .
 
 ```bash
 python -m lightup_metrics_trigger \
-  --workspace prod_db \
-  --metric workflow_test \
-  --lightup-url-base https://app.lightup.ai \
-  --lightup-refresh-token <your_token>
+  --workspace my_workspace \
+  --metric my_metric \
+  --lightup-url-base https://<your-instance>.lightup.ai
 ```
+
+The refresh token is read from the `LIGHTUP_REFRESH_TOKEN` environment variable. Avoid passing it on the command line, where it can end up in shell history and process lists.
 
 ### In Databricks Job Task
 
@@ -31,81 +37,77 @@ uv build
 
 2. Upload both wheels to Databricks:
    - `dist/lightup_metrics_trigger-0.1.0-py3-none-any.whl`
-   - `lightctl-1.2.0-py3-none-any.whl`
+   - `lightctl-1.2.1-py3-none-any.whl`
 
 3. Configure job task:
    - **Type**: Python wheel
    - **Package**: Upload both .whl files
    - **Entry Point**: `lightup_metrics_trigger`
-   - **Parameters**: 
+   - **Parameters**:
      ```
-     --workspace prod_db 
-     --metric workflow_test 
-     --lightup-url-base https://app.lightup.ai 
-     --lightup-refresh-token <token>
+     --workspace my_workspace
+     --metric my_metric
      ```
 
-4. **Alternative: Use Environment Variables**
-   - In Job Cluster Configuration → Advanced options → Environment variables:
-     ```
-     LIGHTUP_REFRESH_TOKEN=<your_token>
-     LIGHTUP_URL_BASE=https://app.lightup.ai
-     ```
-   - Then parameters can be simplified:
-     ```
-     --workspace prod_db --metric workflow_test
-     ```
-
-5. **Recommended: Use Databricks Secrets**
+4. **Supply credentials with Databricks Secrets (recommended)**
    ```bash
-   databricks secrets create-scope --scope lightup
-   databricks secrets put --scope lightup --key refresh-token
-   databricks secrets put --scope lightup --key url-base
+   databricks secrets create-scope lightup
+   databricks secrets put-secret lightup refresh-token
+   databricks secrets put-secret lightup url-base
    ```
-   - In environment variables:
+   - In Job Cluster Configuration → Advanced options → Environment variables:
      ```
      LIGHTUP_REFRESH_TOKEN={{secrets/lightup/refresh-token}}
      LIGHTUP_URL_BASE={{secrets/lightup/url-base}}
      ```
 
+5. **Not recommended:** passing `--lightup-refresh-token <token>` as a job parameter stores the token in plain text in the job configuration.
+
 ## Parameters
 
 - `--workspace`, `-w` (required): Name of the workspace
 - `--metric`, `-m` (required): Name of the metric to trigger
-- `--lightup-url-base` (optional): Lightup API URL (default: from env `LIGHTUP_URL_BASE`)
-- `--lightup-refresh-token` (optional): Lightup API token (default: from env `LIGHTUP_REFRESH_TOKEN`)
-- `--credential-path`, `-c` (optional): Path to credentials file (default: "lightup-api-credential.json")
+- `--lightup-url-base` (required unless `LIGHTUP_URL_BASE` is set): Lightup API URL
+- `--lightup-refresh-token` (required unless `LIGHTUP_REFRESH_TOKEN` is set): Lightup API token. Prefer the env var.
 - `--poll-interval`, `-p` (optional): Seconds between status checks (default: 10)
+- `--timeout` (optional): Give up after this many seconds (default: wait indefinitely)
+- `--credential-path`, `-c` (optional): Currently unused, kept for compatibility
 - `--dry-run` (optional): Print configuration without executing
+
+The command exits with code 1 if the workspace or metric is not found, the trigger fails, or the timeout passes, so a Databricks job shows as failed.
 
 ## Examples
 
 ### Dry Run
 ```bash
 python -m lightup_metrics_trigger \
-  --workspace prod_db \
-  --metric workflow_test \
-  --lightup-url-base https://app.lightup.ai \
-  --lightup-refresh-token <token> \
+  --workspace my_workspace \
+  --metric my_metric \
+  --lightup-url-base https://<your-instance>.lightup.ai \
   --dry-run
 ```
 
 ### With Environment Variables
 ```bash
 export LIGHTUP_REFRESH_TOKEN=<your_token>
-export LIGHTUP_URL_BASE=https://app.lightup.ai
-python -m lightup_metrics_trigger --workspace prod_db --metric workflow_test
+export LIGHTUP_URL_BASE=https://<your-instance>.lightup.ai
+python -m lightup_metrics_trigger --workspace my_workspace --metric my_metric
 ```
 
 ### PowerShell
 ```powershell
 $env:LIGHTUP_REFRESH_TOKEN="<your_token>"
-$env:LIGHTUP_URL_BASE="https://app.lightup.ai"
-python -m lightup_metrics_trigger --workspace prod_db --metric workflow_test
+$env:LIGHTUP_URL_BASE="https://<your-instance>.lightup.ai"
+python -m lightup_metrics_trigger --workspace my_workspace --metric my_metric
 ```
 
 ## Testing
 
 ```bash
-pytest tests/
+pip install pytest
+pytest
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
