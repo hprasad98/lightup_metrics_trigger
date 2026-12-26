@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for AI coding agents (Claude Code, Codex, Copilot and others) working in this repository.
-Humans should start with [README.md](README.md) and [docs/](docs/README.md); this file adds what agents need.
+Humans should start with [README.md](README.md), [docs/](docs/README.md) and [CONTRIBUTING.md](CONTRIBUTING.md); this file adds what agents need.
 
 ## Project
 
@@ -23,6 +23,7 @@ It talks to Lightup through the `lightctl` client from PyPI (1.2.0 or later).
 | `docs/images/` | screenshots used by the guides (redacted) |
 | `pyproject.toml` | package metadata, dependencies, ruff and pytest config |
 | `.pre-commit-config.yaml` | local hooks |
+| `SECURITY.md`, `CONTRIBUTING.md` | vulnerability reporting, and setup and rules for human contributors |
 | `.github/dependabot.yml` | weekly grouped update pull requests for `uv` and `pre-commit` |
 
 ## Commands
@@ -72,7 +73,7 @@ Update docs in the same change as the code:
 | Behaviour users notice | the relevant guide in `docs/`; README only if the summary changes |
 | A new guide | `docs/README.md` index and the README "Documentation" table |
 | Files or folders at the top level | this file's Layout table |
-| Tooling, hooks or the release steps | `docs/development.md`, the Commands table above |
+| Tooling, hooks or the release steps | `docs/development.md`, `CONTRIBUTING.md`, the Commands table above |
 | Dependencies | `pyproject.toml`, `uv.lock` (`uv lock`), README "Quick start" |
 
 All repository docs are public: no personal details, employer or customer names, hostnames, IDs or credentials.
