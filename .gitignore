@@ -28,7 +28,6 @@ lightup-api-credential.json
 Thumbs.db
 
 # uv
-uv.lock
 .python-version
 
 # Secrets and local env

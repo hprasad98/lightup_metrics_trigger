@@ -1,7 +1,9 @@
 import argparse
+import json
 import logging
 import os
 import sys
+import tempfile
 import time
 
 import lightctl.config
@@ -13,11 +15,24 @@ class TriggerError(RuntimeError):
     """Raised when a metric cannot be found, triggered or monitored."""
 
 
-def _configure_lightctl(refresh_token: str, url_base: str) -> None:
-    # lightctl reads its credentials from module-level config, so they are set
-    # here before any lightctl client is imported or created.
-    lightctl.config.LIGHTUP_REFRESH_TOKEN = refresh_token.strip('"')
-    lightctl.config.LIGHTUP_URL_BASE = url_base.strip('"')
+def _configure_lightctl(refresh_token: str, url_base: str) -> str:
+    """Point lightctl at the given credentials; return a temp file to delete.
+
+    Every lightctl version reads a credential file, so one is written to a
+    private temp file for this run. lightctl reads its config when its client
+    module is imported, so this must run before importing
+    lightctl.lightup_client.
+    """
+    fd, path = tempfile.mkstemp(prefix="lightup-cred-", suffix=".json")
+    with os.fdopen(fd, "w") as f:
+        json.dump({"data": {"refresh": refresh_token, "server": url_base}}, f)
+    os.chmod(path, 0o600)
+    lightctl.config.CREDENTIAL_FILE_PATH = path  # lightctl 1.2.0 (PyPI)
+    lightctl.config.LIGHTCTL_CREDENTIAL_PATH = path  # later versions
+    # Versions that also read these settings take them over the file.
+    lightctl.config.LIGHTUP_REFRESH_TOKEN = refresh_token
+    lightctl.config.LIGHTUP_URL_BASE = url_base
+    return path
 
 
 def trigger_metric(
@@ -37,15 +52,17 @@ def trigger_metric(
     """
     if not lightup_refresh_token:
         raise ValueError(
-            "Lightup refresh token is required (--lightup-refresh-token or LIGHTUP_REFRESH_TOKEN)"
+            "Lightup refresh token is required "
+            "(--lightup-refresh-token or LIGHTUP_REFRESH_TOKEN)"
         )
     if not lightup_url_base:
         raise ValueError(
             "Lightup URL base is required (--lightup-url-base or LIGHTUP_URL_BASE)"
         )
 
-    _configure_lightctl(lightup_refresh_token, lightup_url_base)
-    logger.info("Config set - Token: set, URL: %s", lightctl.config.LIGHTUP_URL_BASE)
+    lightup_refresh_token = lightup_refresh_token.strip('"')
+    lightup_url_base = lightup_url_base.strip('"')
+    logger.info("Config set - Token: set, URL: %s", lightup_url_base)
     logger.info(
         "Starting metric trigger for workspace: %s, metric: %s",
         workspace_name,
@@ -61,9 +78,19 @@ def trigger_metric(
         logger.info("DRY RUN: Credential path: %s", credential_path)
         logger.info("DRY RUN: Poll interval: %s seconds", poll_interval)
         logger.info("DRY RUN: Timeout: %s", f"{timeout} seconds" if timeout else "none")
-        logger.info("DRY RUN: URL base: %s", lightctl.config.LIGHTUP_URL_BASE)
+        logger.info("DRY RUN: URL base: %s", lightup_url_base)
         return
 
+    cred_path = _configure_lightctl(lightup_refresh_token, lightup_url_base)
+    try:
+        _run(workspace_name, metric_name, poll_interval, timeout)
+    finally:
+        os.remove(cred_path)
+
+
+def _run(
+    workspace_name: str, metric_name: str, poll_interval: int, timeout: int | None
+) -> None:
     from lightctl.lightup_client import MetricClient, SourceClient, WorkspaceClient
 
     workspaces = WorkspaceClient().get_workspaces_by_name(workspace_name)
