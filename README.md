@@ -50,6 +50,11 @@ python -m lightup_metrics_trigger \
 | [Snowflake](docs/snowflake.md) | run it from a task graph (untested) |
 | [Development](docs/development.md) | uv, pre-commit, tests and releases |
 
+## Contributing and security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, checks and how to open a pull request.
+- [SECURITY.md](SECURITY.md): report vulnerabilities privately, not in a public issue.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
