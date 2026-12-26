@@ -1,3 +1,5 @@
+import json
+import os
 import sys
 import types
 from unittest.mock import MagicMock
@@ -14,7 +16,11 @@ _client.SourceClient = MagicMock()
 _lightctl.config = _config
 _lightctl.lightup_client = _client
 sys.modules.update(
-    {"lightctl": _lightctl, "lightctl.config": _config, "lightctl.lightup_client": _client}
+    {
+        "lightctl": _lightctl,
+        "lightctl.config": _config,
+        "lightctl.lightup_client": _client,
+    }
 )
 
 from lightup_metrics_trigger.__main__ import TriggerError, main, trigger_metric  # noqa: E402
@@ -58,6 +64,29 @@ def test_success(clients):
         "workspace-123", "metric-456", {"metricUuids": ["metric-456"]}
     )
     assert _config.LIGHTUP_REFRESH_TOKEN == TOKEN
+
+
+def test_credential_file_written_then_removed(clients):
+    seen = {}
+
+    def capture(*_args):
+        path = _config.CREDENTIAL_FILE_PATH
+        assert path == _config.LIGHTCTL_CREDENTIAL_PATH
+        with open(path) as f:
+            seen.update(json.load(f))
+        return [{"uuid": "workspace-123"}]
+
+    clients[0].get_workspaces_by_name.side_effect = capture
+    run()
+    assert seen == {"data": {"refresh": TOKEN, "server": URL}}
+    assert not os.path.exists(_config.CREDENTIAL_FILE_PATH)
+
+
+def test_credential_file_removed_on_failure(clients):
+    clients[1].get_metric_by_name.return_value = []
+    with pytest.raises(TriggerError):
+        run()
+    assert not os.path.exists(_config.CREDENTIAL_FILE_PATH)
 
 
 def test_polls_until_completed(clients):
@@ -115,8 +144,19 @@ def test_dry_run_does_not_call_api_or_log_token(clients, caplog):
 def test_cli_exits_nonzero_on_failure(clients, monkeypatch):
     clients[1].get_metric_by_name.return_value = []
     monkeypatch.setattr(
-        sys, "argv", ["prog", "-w", "my_workspace", "-m", "my_metric",
-                      "--lightup-refresh-token", TOKEN, "--lightup-url-base", URL]
+        sys,
+        "argv",
+        [
+            "prog",
+            "-w",
+            "my_workspace",
+            "-m",
+            "my_metric",
+            "--lightup-refresh-token",
+            TOKEN,
+            "--lightup-url-base",
+            URL,
+        ],
     )
     with pytest.raises(SystemExit) as exc:
         main()
@@ -125,7 +165,9 @@ def test_cli_exits_nonzero_on_failure(clients, monkeypatch):
 
 def test_cli_requires_token(monkeypatch):
     monkeypatch.delenv("LIGHTUP_REFRESH_TOKEN", raising=False)
-    monkeypatch.setattr(sys, "argv", ["prog", "-w", "a", "-m", "b", "--lightup-url-base", URL])
+    monkeypatch.setattr(
+        sys, "argv", ["prog", "-w", "a", "-m", "b", "--lightup-url-base", URL]
+    )
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 2

@@ -1,0 +1,11 @@
+# markdownlint rules: https://github.com/DavidAnson/markdownlint
+config:
+  default: true
+  MD013: false # line length: prose wraps naturally
+  MD033: false # inline HTML is allowed
+  MD041: false # first line need not be a heading
+  MD060: false # table pipe alignment is cosmetic
+
+ignores:
+  - "**/node_modules/**"
+  - ".venv/**"
