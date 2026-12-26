@@ -290,7 +290,7 @@ sdist = { url = "https://files.pythonhosted.org/packages/ca/dd/4956c4e9d971b1415
 
 [[package]]
 name = "lightup-metrics-trigger"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "lightctl" },
