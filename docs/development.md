@@ -12,6 +12,10 @@ uv build                                      # build the wheel into dist/
 
 Hooks: file hygiene, gitleaks (secrets), ruff (lint and format), markdownlint, Conventional Commits for commit messages, and pytest before push.
 
+## Dependency updates
+
+Dependabot opens one grouped pull request a week for Python dependencies (`uv.lock`) and one for pre-commit hook versions. Run the tests and hooks on the branch before merging.
+
 ## Releasing
 
 1. Bump `version` in `pyproject.toml`, then run `uv lock`.
