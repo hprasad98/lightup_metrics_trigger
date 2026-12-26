@@ -6,7 +6,7 @@ A Snowflake task runs SQL, so Python runs in a task through a stored procedure. 
 
 1. **Allow calls to Lightup** with a network rule and an [external access integration](https://docs.snowflake.com/en/developer-guide/external-network-access/external-network-access-overview), and store the refresh token in a Snowflake secret.
 2. **Get the package and `lightctl`** from PyPI with [Artifact Repository](https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-packages), or upload the wheels to a stage and use `IMPORTS`.
-3. **Call `trigger_metric()`** from the procedure handler, reading the token from the secret.
+3. **Call `main()`** from the procedure handler with the same arguments as on the command line, reading the token from the secret.
 4. **Chain it** in a [task graph](https://docs.snowflake.com/en/user-guide/tasks-graphs) with `CREATE TASK ... AFTER <your_load_task>`.
 
 Sketch (adjust names; not tested):
@@ -33,17 +33,18 @@ CREATE PROCEDURE trigger_lightup(workspace STRING, metric STRING)
   SECRETS = ('token' = lightup_refresh_token)
   HANDLER = 'run'
 AS $$
+import os
 import _snowflake
-from lightup_metrics_trigger import trigger_metric
+from lightup_metrics_trigger import main
 
 def run(session, workspace, metric):
-    trigger_metric(
-        workspace_name=workspace,
-        metric_name=metric,
-        lightup_refresh_token=_snowflake.get_generic_secret_string("token"),
-        lightup_url_base="https://<your-instance>.lightup.ai",
-        timeout=1800,
-    )
+    os.environ["LIGHTUP_REFRESH_TOKEN"] = _snowflake.get_generic_secret_string("token")
+    main([
+        "--workspace", workspace,
+        "--metric", metric,
+        "--lightup-url-base", "https://<your-instance>.lightup.ai",
+        "--timeout", "1800",
+    ])
     return "ok"
 $$;
 
@@ -59,4 +60,4 @@ Things to check when you try it:
 
 - The package passes credentials to `lightctl` through a temporary file, so the procedure needs a writable temp directory.
 - `lightup-metrics-trigger` is not on PyPI yet; until it is, upload the wheel to a stage and use `IMPORTS` instead of listing it in `PACKAGES`.
-- A failure raises an error, which fails the task, so later tasks in the graph do not run.
+- On failure `main()` raises `SystemExit` with code 1; check that Snowflake reports this as a failed call, which fails the task so later tasks in the graph do not run.

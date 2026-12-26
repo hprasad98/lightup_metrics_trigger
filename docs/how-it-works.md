@@ -21,6 +21,18 @@ sequenceDiagram
     end
 ```
 
+## One entry point everywhere
+
+There is one entry point, `main`, with the same arguments wherever it runs:
+
+| Where | How to call it |
+|---|---|
+| Databricks | Python wheel task with Entry Point `main` and the arguments as parameters |
+| Command line, cron, shell steps in Airflow and others | `python -m lightup_metrics_trigger --workspace ... --metric ...` |
+| Snowflake procedure, Airflow `PythonOperator`, any Python code | `from lightup_metrics_trigger import main`, then `main(["--workspace", "...", "--metric", "..."])` |
+
+All options are listed in [Command line](cli.md).
+
 ## Exit codes
 
 | Code | When |

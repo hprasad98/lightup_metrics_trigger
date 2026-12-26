@@ -15,7 +15,7 @@ Run the trigger as a **Python wheel task** that depends on your data job task, s
 3. Configure job task:
    - **Type**: Python wheel
    - **Package**: the uploaded .whl file
-   - **Entry Point**: `lightup_metrics_trigger`
+   - **Entry Point**: `main`
    - **Parameters**:
 
      ```text

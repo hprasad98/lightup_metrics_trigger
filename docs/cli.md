@@ -52,4 +52,16 @@ $env:LIGHTUP_URL_BASE="https://<your-instance>.lightup.ai"
 python -m lightup_metrics_trigger --workspace my_workspace --metric my_metric
 ```
 
+## From Python
+
+Call the same entry point with the same arguments as a list:
+
+```python
+from lightup_metrics_trigger import main
+
+main(["--workspace", "my_workspace", "--metric", "my_metric"])
+```
+
+It reads `LIGHTUP_REFRESH_TOKEN` and `LIGHTUP_URL_BASE` from the environment like the command line does, and raises `SystemExit` with the exit code on failure.
+
 For exit codes, see [How it works](how-it-works.md#exit-codes).
