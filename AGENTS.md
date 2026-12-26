@@ -7,7 +7,8 @@ Humans should start with [README.md](README.md); this file adds what agents need
 
 `lightup_metrics_trigger` is an unofficial Python wrapper that triggers a Lightup metric right after a data job finishes, as the next task in the same pipeline, and waits for the metric run to complete.
 Its purpose is sequencing: the check runs on fresh data, and a failure fails the pipeline. Keep that contract when changing behaviour.
-It is built as a wheel and run as a Databricks Python wheel task, or from the command line.
+It is built as a wheel and run as a Databricks Python wheel task, from the command line, or (untested) as a Snowflake Python stored procedure in a task graph.
+`trigger_metric()` is the public API for embedding (Snowflake procedures call it directly); keep its signature backward compatible.
 It talks to Lightup through the `lightctl` client from PyPI (1.2.0 or later).
 
 ## Layout
