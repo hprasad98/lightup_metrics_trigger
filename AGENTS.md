@@ -23,6 +23,7 @@ It talks to Lightup through the `lightctl` client from PyPI (1.2.0 or later).
 | `docs/images/` | screenshots used by the guides (redacted) |
 | `pyproject.toml` | package metadata, dependencies, ruff and pytest config |
 | `.pre-commit-config.yaml` | local hooks |
+| `.github/dependabot.yml` | weekly grouped update pull requests for `uv` and `pre-commit` |
 
 ## Commands
 
