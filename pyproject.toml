@@ -1,6 +1,6 @@
 [project]
 name = "lightup-metrics-trigger"
-version = "0.2.0"
+version = "0.3.0"
 description = "Trigger a Lightup data quality metric right after a data job finishes, and wait for its run to complete"
 readme = "README.md"
 requires-python = ">=3.10"

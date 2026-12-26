@@ -28,7 +28,7 @@ CREATE PROCEDURE trigger_lightup(workspace STRING, metric STRING)
   LANGUAGE PYTHON
   RUNTIME_VERSION = '3.11'
   ARTIFACT_REPOSITORY = snowflake.snowpark.pypi_shared_repository
-  PACKAGES = ('snowflake-snowpark-python', 'lightup-metrics-trigger==0.2.0')
+  PACKAGES = ('snowflake-snowpark-python', 'lightup-metrics-trigger==0.3.0')
   EXTERNAL_ACCESS_INTEGRATIONS = (lightup_access)
   SECRETS = ('token' = lightup_refresh_token)
   HANDLER = 'run'
