@@ -1,6 +1,6 @@
 [project]
 name = "lightup-metrics-trigger"
-version = "0.1.0"
+version = "0.2.0"
 description = "Trigger a Lightup data quality metric right after a data job finishes, and wait for its run to complete"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,7 +27,7 @@ Repository = "https://github.com/hprasad98/lightup_metrics_trigger"
 Issues = "https://github.com/hprasad98/lightup_metrics_trigger/issues"
 
 [project.entry-points."databricks.python_wheel"]
-lightup_metrics_trigger = "lightup_metrics_trigger.__main__:main"
+lightup_metrics_trigger = "lightup_metrics_trigger.trigger:main"
 
 [build-system]
 requires = ["hatchling"]

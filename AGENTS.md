@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for AI coding agents (Claude Code, Codex, Copilot and others) working in this repository.
-Humans should start with [README.md](README.md); this file adds what agents need.
+Humans should start with [README.md](README.md) and [docs/](docs/README.md); this file adds what agents need.
 
 ## Project
 
@@ -15,10 +15,12 @@ It talks to Lightup through the `lightctl` client from PyPI (1.2.0 or later).
 
 | Path | What lives there |
 |---|---|
-| `src/lightup_metrics_trigger/__main__.py` | all logic: `trigger_metric()`, `TriggerError` and the `main()` CLI entry point |
+| `src/lightup_metrics_trigger/trigger.py` | all logic: `trigger_metric()`, `TriggerError` and the `main()` CLI entry point |
+| `src/lightup_metrics_trigger/__main__.py` | thin launcher for `python -m lightup_metrics_trigger`; keep logic out of it |
 | `src/lightup_metrics_trigger/__init__.py` | public exports |
-| `tests/test_main.py` | tests; they stub `lightctl` and never call the real API |
-| `images/` | README screenshots (redacted) |
+| `tests/test_trigger.py` | tests; they stub `lightctl` and never call the real API |
+| `docs/` | user guides: how it works, CLI, Databricks, Snowflake, development; `docs/README.md` is the index |
+| `docs/images/` | screenshots used by the guides (redacted) |
 | `pyproject.toml` | package metadata, dependencies, ruff and pytest config |
 | `.pre-commit-config.yaml` | local hooks |
 
@@ -60,14 +62,17 @@ Run the tests and the hooks before saying a change is done. Report failures with
 
 ## Keep docs up to date
 
+Keep the README short: what, why, quick start and links. Details go in `docs/`.
 Update docs in the same change as the code:
 
 | When you change | Also update |
 |---|---|
-| CLI options or behaviour users notice | README "Parameters" and examples |
+| CLI options or exit codes | `docs/cli.md`, `docs/how-it-works.md` |
+| Behaviour users notice | the relevant guide in `docs/`; README only if the summary changes |
+| A new guide | `docs/README.md` index and the README "Documentation" table |
 | Files or folders at the top level | this file's Layout table |
-| Tooling or hooks | README "Development", the Commands table above |
-| Dependencies | `pyproject.toml`, `uv.lock` (`uv lock`), README "Installation" |
+| Tooling, hooks or the release steps | `docs/development.md`, the Commands table above |
+| Dependencies | `pyproject.toml`, `uv.lock` (`uv lock`), README "Quick start" |
 
 All repository docs are public: no personal details, employer or customer names, hostnames, IDs or credentials.
 
