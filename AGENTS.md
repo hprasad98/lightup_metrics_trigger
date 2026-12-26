@@ -15,9 +15,10 @@ It talks to Lightup through the `lightctl` client from PyPI (1.2.0 or later).
 
 | Path | What lives there |
 |---|---|
-| `src/lightup_metrics_trigger/__main__.py` | all logic: `trigger_metric()`, `TriggerError` and the `main()` CLI entry point |
+| `src/lightup_metrics_trigger/trigger.py` | all logic: `trigger_metric()`, `TriggerError` and the `main()` CLI entry point |
+| `src/lightup_metrics_trigger/__main__.py` | thin launcher for `python -m lightup_metrics_trigger`; keep logic out of it |
 | `src/lightup_metrics_trigger/__init__.py` | public exports |
-| `tests/test_main.py` | tests; they stub `lightctl` and never call the real API |
+| `tests/test_trigger.py` | tests; they stub `lightctl` and never call the real API |
 | `images/` | README screenshots (redacted) |
 | `pyproject.toml` | package metadata, dependencies, ruff and pytest config |
 | `.pre-commit-config.yaml` | local hooks |

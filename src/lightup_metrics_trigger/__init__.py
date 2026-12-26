@@ -1,3 +1,3 @@
-from .__main__ import main, trigger_metric
+from .trigger import TriggerError, main, trigger_metric
 
-__all__ = ["trigger_metric", "main"]
+__all__ = ["TriggerError", "main", "trigger_metric"]

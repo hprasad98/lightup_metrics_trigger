@@ -23,7 +23,7 @@ sys.modules.update(
     }
 )
 
-from lightup_metrics_trigger.__main__ import TriggerError, main, trigger_metric  # noqa: E402
+from lightup_metrics_trigger.trigger import TriggerError, main, trigger_metric  # noqa: E402
 
 TOKEN = "test-token-not-real"
 URL = "https://example.invalid"
@@ -35,7 +35,7 @@ def clients(monkeypatch):
     monkeypatch.setattr(_client, "WorkspaceClient", MagicMock(return_value=ws))
     monkeypatch.setattr(_client, "MetricClient", MagicMock(return_value=metric))
     monkeypatch.setattr(_client, "SourceClient", MagicMock(return_value=source))
-    monkeypatch.setattr("lightup_metrics_trigger.__main__.time.sleep", lambda _: None)
+    monkeypatch.setattr("lightup_metrics_trigger.trigger.time.sleep", lambda _: None)
     ws.get_workspaces_by_name.return_value = [{"uuid": "workspace-123"}]
     metric.get_metric_by_name.return_value = [{"metadata": {"uuid": "metric-456"}}]
     metric.get_metric.return_value = {
@@ -123,7 +123,7 @@ def test_timeout(clients, monkeypatch):
     }
     ticks = iter([0, 5, 11])
     monkeypatch.setattr(
-        "lightup_metrics_trigger.__main__.time.monotonic", lambda: next(ticks)
+        "lightup_metrics_trigger.trigger.time.monotonic", lambda: next(ticks)
     )
     with pytest.raises(TriggerError, match="Timed out"):
         run(timeout=10)
