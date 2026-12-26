@@ -171,3 +171,19 @@ def test_cli_requires_token(monkeypatch):
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 2
+
+
+def test_main_accepts_argv_list(clients, monkeypatch):
+    monkeypatch.setenv("LIGHTUP_REFRESH_TOKEN", TOKEN)
+    monkeypatch.setenv("LIGHTUP_URL_BASE", URL)
+    main(["--workspace", "my_workspace", "--metric", "my_metric"])
+    clients[2].trigger_source.assert_called_once()
+
+
+def test_main_argv_failure_exits_1(clients, monkeypatch):
+    monkeypatch.setenv("LIGHTUP_REFRESH_TOKEN", TOKEN)
+    monkeypatch.setenv("LIGHTUP_URL_BASE", URL)
+    clients[1].get_metric_by_name.return_value = []
+    with pytest.raises(SystemExit) as exc:
+        main(["--workspace", "my_workspace", "--metric", "my_metric"])
+    assert exc.value.code == 1

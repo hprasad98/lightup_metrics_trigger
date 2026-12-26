@@ -135,8 +135,14 @@ def _run(
     logger.info("Metric triggered successfully!")
 
 
-def main() -> None:
-    """Entry point for Databricks job tasks"""
+def main(argv: list[str] | None = None) -> None:
+    """The single entry point, with the same arguments everywhere.
+
+    Databricks (Entry Point "main") and `python -m lightup_metrics_trigger`
+    pass command-line arguments; Python callers such as a Snowflake procedure
+    pass them as a list: main(["--workspace", "w", "--metric", "m"]).
+    Exits with code 1 on failure and 2 on invalid arguments.
+    """
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -181,7 +187,7 @@ def main() -> None:
         help="Print what would be executed without running",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if not args.lightup_refresh_token:
         parser.error("--lightup-refresh-token or LIGHTUP_REFRESH_TOKEN is required")
     if not args.lightup_url_base:

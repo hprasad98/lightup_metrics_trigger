@@ -10,12 +10,12 @@ Run the trigger as a **Python wheel task** that depends on your data job task, s
    uv build
    ```
 
-2. Upload `dist/lightup_metrics_trigger-0.2.0-py3-none-any.whl` to Databricks. Its `lightctl` dependency installs from PyPI; if your cluster has no internet access, also add `lightctl` as a library from a mirror you trust.
+2. Upload `dist/lightup_metrics_trigger-0.3.0-py3-none-any.whl` to Databricks. Its `lightctl` dependency installs from PyPI; if your cluster has no internet access, also add `lightctl` as a library from a mirror you trust.
 
 3. Configure job task:
    - **Type**: Python wheel
    - **Package**: the uploaded .whl file
-   - **Entry Point**: `lightup_metrics_trigger`
+   - **Entry Point**: `main`
    - **Parameters**:
 
      ```text
